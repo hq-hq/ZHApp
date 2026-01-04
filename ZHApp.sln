@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36203.30
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZHApp", "ZHApp.csproj", "{ACB28022-FCD6-42B6-A22C-42E8A0586CED}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{ACB28022-FCD6-42B6-A22C-42E8A0586CED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ACB28022-FCD6-42B6-A22C-42E8A0586CED}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ACB28022-FCD6-42B6-A22C-42E8A0586CED}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ACB28022-FCD6-42B6-A22C-42E8A0586CED}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {0857D56F-FE03-4738-913E-129E0957F4D7}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,507 @@
+﻿<!--  修正后的 DeviceItemView.xaml  -->
+<UserControl
+    x:Class="ZHApp.Views.DeviceItemView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="clr-namespace:ZHApp.Converters"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:local="clr-namespace:ZHApp.Views"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="clr-namespace:ZHApp.ViewModels"
+    d:DataContext="{d:DesignInstance vm:DeviceItemViewModel}"
+    d:DesignHeight="800"
+    d:DesignWidth="1200"
+    Background="{DynamicResource MahApps.Brushes.Control.Background}"
+    FontFamily="Microsoft YaHei"
+    FontSize="16"
+    mc:Ignorable="d">
+    <!--  添加 DataContext 绑定  -->
+    <UserControl.DataContext>
+        <Binding Path="DeviceItemViewModel" RelativeSource="{RelativeSource Self}" />
+    </UserControl.DataContext>
+    <UserControl.Resources>
+        <Style x:Key="DataCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource MaterialDesignCardBackground}" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Margin" Value="5" />
+            <Setter Property="Padding" Value="15" />
+        </Style>
+
+        <Style x:Key="DataLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBodyLight}" />
+            <Setter Property="Margin" Value="0,0,0,5" />
+        </Style>
+
+        <Style x:Key="DataValueStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+
+        <!--  按钮样式  -->
+        <Style
+            x:Key="BlueButtonStyle"
+            BasedOn="{StaticResource MaterialDesignOutlinedButton}"
+            TargetType="Button">
+            <Setter Property="Background" Value="#2196F3" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#2196F3" />
+            <Setter Property="Width" Value="100" />
+            <Setter Property="Height" Value="36" />
+        </Style>
+
+        <!--  转换器  -->
+        <converters:AlarmToBackgroundColorConverter x:Key="AlarmToBackgroundColorConverter" />
+        <converters:AlarmLevelToColorConverter x:Key="AlarmLevelToColorConverter" />
+        <converters:BoolToCameraStatusConverter x:Key="BoolToCameraStatus" />
+        <converters:StringToVisibilityConverter x:Key="StringToVisibilityConverter" />
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--  设备标题栏  -->
+        <Border
+            Grid.Row="0"
+            Margin="10,10,10,5"
+            Padding="15"
+            Background="{DynamicResource MaterialDesignCardBackground}"
+            CornerRadius="5">
+            <DockPanel>
+                <!--  设备信息  -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <!--  使用 Settings 图标  -->
+                    <materialDesign:PackIcon
+                        Width="30"
+                        Height="30"
+                        Margin="0,0,15,0"
+                        Foreground="#2196F3"
+                        Kind="Settings" />
+                    <StackPanel>
+                        <TextBlock
+                            FontSize="20"
+                            FontWeight="Bold"
+                            Foreground="{DynamicResource MaterialDesignBody}"
+                            Text="{Binding DeviceName}" />
+                        <TextBlock
+                            Margin="0,5,0,0"
+                            FontSize="14"
+                            Foreground="{DynamicResource MaterialDesignBodyLight}"
+                            Text="{Binding DeviceNum, StringFormat='设备编号: {0}'}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!--  在标题栏中添加测试按钮  -->
+                <!--  右侧按钮  -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+                             Margin="50,0,0,0">
+                    <!--  维护指导按钮  -->
+                    <Button
+                        Margin="0,0,10,0"
+                        Command="{Binding ViewMaintenanceGuideCommand}"
+                        Content="维护指导"
+                        Style="{StaticResource BlueButtonStyle}" />
+
+                    <!--  返回按钮  -->
+                    <Button
+                        Width="100"
+                        Height="36"
+                        Command="{Binding ReturnCommand}"
+                        Content="返回列表"
+                        Style="{StaticResource MaterialDesignOutlinedButton}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!--  主要内容  -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  左侧：设备模型和摄像头  -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="2*" />
+                </Grid.RowDefinitions>
+
+                <!--  设备模型区域  -->
+                <Border Grid.Row="0" Style="{StaticResource DataCardStyle}">
+                    <Grid>
+                        <!--  这里可以放置3D模型或设备示意图  -->
+                        <Viewbox>
+                            <Canvas Width="400" Height="300">
+                                <!--  修井机简图  -->
+                                <Rectangle
+                                    Canvas.Left="150"
+                                    Canvas.Top="50"
+                                    Width="100"
+                                    Height="200"
+                                    Fill="#78909C"
+                                    RadiusX="5"
+                                    RadiusY="5" />
+                                <Rectangle
+                                    Canvas.Left="140"
+                                    Canvas.Top="40"
+                                    Width="120"
+                                    Height="20"
+                                    Fill="#546E7A"
+                                    RadiusX="2"
+                                    RadiusY="2" />
+                                <Line
+                                    Stroke="#FF5722"
+                                    StrokeDashArray="5,2"
+                                    StrokeThickness="3"
+                                    X1="200"
+                                    X2="200"
+                                    Y1="50"
+                                    Y2="150" />
+                                <Ellipse
+                                    Canvas.Left="180"
+                                    Canvas.Top="150"
+                                    Width="40"
+                                    Height="40"
+                                    Fill="#FF9800" />
+                                <TextBlock
+                                    Canvas.Left="160"
+                                    Canvas.Top="260"
+                                    FontSize="16"
+                                    FontWeight="Bold"
+                                    Text="修井机模型" />
+                            </Canvas>
+                        </Viewbox>
+
+                        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                            <TextBlock Foreground="{DynamicResource MaterialDesignBodyLight}" Text="{Binding RealTimeData.DeviceNum, StringFormat='设备编号: {0}'}" />
+                            <TextBlock Foreground="{DynamicResource MaterialDesignBodyLight}" Text="{Binding RealTimeData.Status, StringFormat='状态: {0}'}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!--  摄像头监控区域  -->
+                <Border Grid.Row="1" Style="{StaticResource DataCardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Orientation="Horizontal">
+                            <TextBlock
+                                FontSize="16"
+                                FontWeight="Bold"
+                                Text="摄像头监控" />
+                            <Button
+                                Margin="10,0"
+                                Command="{Binding RefreshCameraCommand}"
+                                Content="刷新"
+                                Style="{StaticResource MaterialDesignFlatButton}" />
+                        </StackPanel>
+
+                        <Border
+                            Grid.Row="1"
+                            Margin="10"
+                            BorderBrush="#B0BEC5"
+                            BorderThickness="1">
+                            <Grid>
+                                <Image Source="{Binding CameraImage}" Stretch="Uniform" />
+
+                                <!--  连接状态  -->
+                                <Border
+                                    Margin="10"
+                                    Padding="5"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Background="#80000000"
+                                    CornerRadius="3">
+                                    <TextBlock Foreground="White" Text="{Binding IsCameraConnected, Converter={StaticResource BoolToCameraStatus}}" />
+                                </Border>
+
+                                <!--  加载中  -->
+                                <Border Background="#80FFFFFF" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}">
+                                    <ProgressBar
+                                        Width="200"
+                                        Height="10"
+                                        IsIndeterminate="True" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!--  右侧：实时数据  -->
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+
+                    <!--  报警信息  -->
+                    <Border Background="{Binding RealTimeData.HasAlarm, Converter={StaticResource AlarmToBackgroundColorConverter}}" Style="{StaticResource DataCardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="auto" />
+                                <!--  行0: 标题  -->
+                                <RowDefinition Height="auto" />
+                                <!--  行1: 报警状态标签  -->
+                                <RowDefinition Height="auto" />
+                                <!--  行2: 报警状态值  -->
+                                <RowDefinition Height="auto" />
+                                <!--  行3: 报警信息标签  -->
+                                <RowDefinition Height="auto" />
+                                <!--  行4: 报警信息值  -->
+                                <RowDefinition Height="auto" />
+                                <!--  行5: 故障代码标签  -->
+                                <RowDefinition Height="auto" />
+                                <!--  行6: 故障代码值  -->
+                                <RowDefinition Height="auto" />
+                                <!--  行7: 按钮区域  -->
+                            </Grid.RowDefinitions>
+
+                            <!--  标题行  -->
+                            <StackPanel Grid.Row="0" Orientation="Horizontal">
+                                <materialDesign:PackIcon
+                                    Width="24"
+                                    Height="24"
+                                    Foreground="{Binding RealTimeData.AlarmLevel, Converter={StaticResource AlarmLevelToColorConverter}}"
+                                    Kind="Alert" />
+                                <TextBlock
+                                    Margin="10,0"
+                                    FontSize="16"
+                                    FontWeight="Bold"
+                                    Text="报警信息" />
+                            </StackPanel>
+
+                            <!--  报警状态  -->
+                            <TextBlock
+                                Grid.Row="1"
+                                Style="{StaticResource DataLabelStyle}"
+                                Text="报警状态" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Foreground="{Binding RealTimeData.AlarmLevel, Converter={StaticResource AlarmLevelToColorConverter}}"
+                                Style="{StaticResource DataValueStyle}"
+                                Text="{Binding RealTimeData.AlarmLevelDisplay}" />
+
+                            <!--  报警信息  -->
+                            <TextBlock
+                                Grid.Row="3"
+                                Margin="0,20,0,0"
+                                Style="{StaticResource DataLabelStyle}"
+                                Text="报警信息" />
+                            <TextBlock
+                                Grid.Row="4"
+                                Margin="0,0,0,10"
+                                Text="{Binding RealTimeData.AlarmMessage}"
+                                TextWrapping="Wrap" />
+
+                            <!--  故障代码  -->
+                            <TextBlock
+                                Grid.Row="5"
+                                Margin="0,10,0,0"
+                                Style="{StaticResource DataLabelStyle}"
+                                Text="故障代码" />
+                            <TextBlock
+                                Grid.Row="6"
+                                Margin="0,0,0,15"
+                                FontWeight="Bold"
+                                Foreground="#F44336"
+                                Text="{Binding RealTimeData.AlarmCode}" />
+
+                            <!--  按钮区域  -->
+                            <StackPanel
+                                Grid.Row="7"
+                                Margin="0,10,0,0"
+                                Orientation="Horizontal">
+                                <Button
+                                    Command="{Binding ViewAlarmDetailCommand}"
+                                    Content="报警详情"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!--  实时数据卡片  -->
+                    <Border Margin="0,10,0,0" Style="{StaticResource DataCardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!--  标题  -->
+                            <StackPanel
+                                Grid.Row="0"
+                                Grid.ColumnSpan="2"
+                                Orientation="Horizontal">
+                                <materialDesign:PackIcon
+                                    Width="24"
+                                    Height="24"
+                                    Kind="Speedometer" />
+                                <TextBlock
+                                    Margin="10,0"
+                                    FontSize="16"
+                                    FontWeight="Bold"
+                                    Text="实时数据" />
+                            </StackPanel>
+
+                            <!--  风速  -->
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Style="{StaticResource DataLabelStyle}"
+                                Text="风速" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="0"
+                                Style="{StaticResource DataValueStyle}"
+                                Text="{Binding RealTimeData.WindSpeedDisplay}" />
+
+                            <!--  大钩高度  -->
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Style="{StaticResource DataLabelStyle}"
+                                Text="大钩高度" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Style="{StaticResource DataValueStyle}"
+                                Text="{Binding RealTimeData.HookHeightDisplay}" />
+
+                            <!--  大钩负载  -->
+                            <TextBlock
+                                Grid.Row="3"
+                                Grid.Column="0"
+                                Margin="0,10,0,0"
+                                Style="{StaticResource DataLabelStyle}"
+                                Text="大钩负载" />
+                            <TextBlock
+                                Grid.Row="4"
+                                Grid.Column="0"
+                                Style="{StaticResource DataValueStyle}"
+                                Text="{Binding RealTimeData.HookLoadDisplay}" />
+
+                            <!--  大钩速度  -->
+                            <TextBlock
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                Margin="0,10,0,0"
+                                Style="{StaticResource DataLabelStyle}"
+                                Text="大钩速度" />
+                            <TextBlock
+                                Grid.Row="4"
+                                Grid.Column="1"
+                                Style="{StaticResource DataValueStyle}"
+                                Text="{Binding RealTimeData.HookSpeedDisplay}" />
+
+                            <!--  网电电压  -->
+                            <TextBlock
+                                Grid.Row="5"
+                                Grid.Column="0"
+                                Margin="0,10,0,0"
+                                Style="{StaticResource DataLabelStyle}"
+                                Text="网电电压" />
+                            <TextBlock
+                                Grid.Row="6"
+                                Grid.Column="0"
+                                Style="{StaticResource DataValueStyle}"
+                                Text="{Binding RealTimeData.NetworkVoltageDisplay}" />
+
+                            <!--  用电量  -->
+                            <TextBlock
+                                Grid.Row="5"
+                                Grid.Column="1"
+                                Margin="0,10,0,0"
+                                Style="{StaticResource DataLabelStyle}"
+                                Text="用电量" />
+                            <TextBlock
+                                Grid.Row="6"
+                                Grid.Column="1"
+                                Style="{StaticResource DataValueStyle}"
+                                Text="{Binding RealTimeData.PowerConsumptionDisplay}" />
+
+                            <!--  更新时间  -->
+                            <TextBlock
+                                Grid.Row="7"
+                                Grid.ColumnSpan="2"
+                                Margin="0,20,0,0"
+                                Style="{StaticResource DataLabelStyle}"
+                                Text="更新时间" />
+                            <TextBlock
+                                Grid.Row="8"
+                                Grid.ColumnSpan="2"
+                                Text="{Binding RealTimeData.UpdateTimeDisplay}" />
+                        </Grid>
+                    </Border>
+
+                    <!--  控制面板  -->
+                    <Border Margin="0,10,0,0" Style="{StaticResource DataCardStyle}">
+                        <StackPanel>
+                            <TextBlock
+                                Margin="0,0,0,10"
+                                FontSize="16"
+                                FontWeight="Bold"
+                                Text="设备控制" />
+                            <WrapPanel>
+                                <Button
+                                    Margin="0,0,10,10"
+                                    Content="启动"
+                                    Style="{StaticResource MaterialDesignFlatButton}" />
+                                <Button
+                                    Margin="0,0,10,10"
+                                    Content="停止"
+                                    Style="{StaticResource MaterialDesignFlatButton}" />
+                                <Button
+                                    Margin="0,0,10,10"
+                                    Content="复位"
+                                    Style="{StaticResource MaterialDesignFlatButton}" />
+                                <Button
+                                    Background="#F44336"
+                                    Content="急停"
+                                    Foreground="White"
+                                    Style="{StaticResource MaterialDesignFlatButton}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!--  错误信息  -->
+            <Border
+                Grid.ColumnSpan="2"
+                Margin="20"
+                Padding="20"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Background="#F44336"
+                CornerRadius="5"
+                Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}">
+                <TextBlock
+                    FontSize="14"
+                    Foreground="White"
+                    Text="{Binding ErrorMessage}"
+                    TextWrapping="Wrap" />
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
